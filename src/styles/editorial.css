@@ -1,0 +1,149 @@
+.editorial {
+  position: relative;
+  max-width: 1240px;
+  margin: 0 auto;
+  z-index: 1;
+}
+.editorial__empty { text-align: center; font-size: 1.6rem; color: var(--rose); padding: 80px 0; }
+
+.ed-section { margin-bottom: clamp(48px, 6vw, 80px); }
+.ed-section__head {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: baseline;
+  gap: 18px;
+  border-top: 2px solid var(--ink);
+  padding-top: 14px;
+  margin-bottom: 26px;
+}
+.ed-section__num {
+  font-family: var(--f-display);
+  font-style: italic;
+  color: var(--cherry);
+  font-size: 1.2rem;
+}
+.ed-section__title { font-size: clamp(2.4rem, 5vw, 4.25rem); }
+.ed-section__kicker {
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+}
+
+.ed-section__grid {
+  display: grid;
+  grid-template-columns: repeat(12, 1fr);
+  grid-auto-flow: dense;
+  gap: 22px;
+}
+.tile { grid-column: span 4; display: flex; flex-direction: column; min-width: 0; }
+.tile--side { grid-column: span 5; }
+.tile--half { grid-column: span 6; }
+.tile--solo { grid-column: 4 / span 6; }
+.tile--L { grid-column: span 7; grid-row: span 2; }
+
+.tile__media {
+  position: relative;
+  flex: 1;
+  min-height: 220px;
+  display: grid;
+  place-items: center;
+  padding: 28px 18px;
+  border-radius: 18px;
+  background: #efe4d6;
+  box-shadow: inset 0 0 0 1px rgba(43, 32, 36, 0.06);
+  container-type: inline-size;
+  transition: background 0.3s;
+}
+.tile__media:hover { background: #ebdccb; }
+.tile--L .tile__media { min-height: 420px; background: #f2e2e2; }
+.tile__art {
+  display: block;
+  /* Fit art to 78% of the tile width and ≤ 360px tall, never larger than 18px/em. */
+  font-size: min(calc(78cqw / var(--wem)), calc(360px / var(--hem)), 18px);
+  transform-origin: center;
+  transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.tile--L .tile__art { font-size: min(calc(70cqw / var(--wem)), calc(480px / var(--hem)), 22px); }
+.tile__media:hover .tile__art { transform: translateY(-4px) rotate(-1deg); }
+
+.tile__text { padding: 12px 4px 0; }
+.tile__label {
+  margin: 0;
+  font-size: 0.74rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+.tile__cap { margin: 4px 0 0; font-family: var(--f-display); font-style: italic; color: var(--ink-soft); font-size: 1.02rem; line-height: 1.35; }
+
+.pull-quote {
+  margin: clamp(40px, 5vw, 64px) auto 0;
+  max-width: 880px;
+  text-align: center;
+}
+.pull-quote p {
+  font-family: var(--f-display);
+  font-style: italic;
+  font-size: clamp(1.8rem, 3.6vw, 2.8rem);
+  line-height: 1.15;
+  margin: 0 0 12px;
+}
+.pull-quote cite {
+  font-style: normal;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--cherry);
+}
+
+.big-numbers {
+  display: flex;
+  justify-content: center;
+  gap: clamp(32px, 8vw, 120px);
+  margin-top: clamp(40px, 5vw, 64px);
+  flex-wrap: wrap;
+}
+.big-number { display: flex; flex-direction: column; align-items: center; text-align: center; }
+.big-number__value {
+  font-family: var(--f-display);
+  font-weight: 900;
+  font-size: clamp(4.5rem, 10vw, 8rem);
+  line-height: 0.9;
+  color: var(--cherry);
+}
+.big-number__label { font-family: var(--f-hand); font-size: 1.6rem; font-weight: 600; }
+
+@media (max-width: 1023px) {
+  .tile,
+  .tile--side,
+  .tile--half,
+  .tile--solo { grid-column: span 6; }
+  .tile--L { grid-column: span 12; grid-row: auto; }
+}
+
+/* Mobile "scrapbook": each section is a swipeable stack. */
+@media (max-width: 767px) {
+  .ed-section__head { grid-template-columns: auto 1fr; }
+  .ed-section__kicker { grid-column: 1 / -1; }
+  .ed-section__grid {
+    display: flex;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    gap: 14px;
+    margin: 0 -14px;
+    padding: 4px 14px 12px;
+    scrollbar-width: none;
+  }
+  .ed-section__grid::-webkit-scrollbar { display: none; }
+  .tile,
+  .tile--side,
+  .tile--half,
+  .tile--solo,
+  .tile--L { flex: 0 0 80%; scroll-snap-align: center; }
+  .tile__media,
+  .tile--L .tile__media { min-height: 300px; }
+  .tile--L .tile__art { font-size: min(calc(78cqw / var(--wem)), calc(360px / var(--hem)), 18px); }
+}
