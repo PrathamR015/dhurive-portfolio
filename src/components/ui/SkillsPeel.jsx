@@ -2,7 +2,12 @@ import { useState } from 'react';
 import { motion } from 'framer-motion';
 import { skills } from '../../data/content.js';
 
-/** Peel-off sticker sheet: each sticker lifts to reveal a one-line proof. */
+/**
+ * Peel-off sticker sheet. Hovering a sticker flips it fully up over its top
+ * edge to reveal the one-line proof underneath; leaving puts it back.
+ * Hover is tracked on the wrapper (not the moving sticker) so it never flickers.
+ * On touch, tapping toggles the peel.
+ */
 export default function SkillsPeel({ groups }) {
   const [peeled, setPeeled] = useState(null);
   const list = groups ? skills.filter((s) => groups.includes(s.group)) : skills;
@@ -11,21 +16,28 @@ export default function SkillsPeel({ groups }) {
       {list.map((s, i) => {
         const open = peeled === s.name;
         return (
-          <div key={s.name} className="peel" style={{ rotate: `${((i * 37) % 7) - 3}deg` }}>
+          <motion.div
+            key={s.name}
+            className="peel"
+            style={{ rotate: `${((i * 37) % 7) - 3}deg`, zIndex: open ? 3 : 1 }}
+            onHoverStart={() => setPeeled(s.name)}
+            onHoverEnd={() => setPeeled((p) => (p === s.name ? null : p))}
+          >
             <p className="peel__proof">{s.proof}</p>
             <motion.button
-              className={`peel__sticker bg-${s.tone}`}
+              className="peel__sticker"
               onClick={() => setPeeled(open ? null : s.name)}
-              onHoverStart={() => setPeeled(s.name)}
-              onHoverEnd={() => setPeeled((p) => (p === s.name ? null : p))}
-              animate={open ? { rotateX: 0, y: -46, rotate: -6, scale: 0.96 } : { rotateX: 0, y: 0, rotate: 0, scale: 1 }}
-              transition={{ type: 'spring', stiffness: 220, damping: 18 }}
+              initial={false}
+              animate={open ? { rotateX: 176, y: -2 } : { rotateX: 0, y: 0 }}
+              transition={{ type: 'spring', stiffness: 170, damping: 20 }}
               aria-expanded={open}
+              aria-label={`${s.name}: ${open ? 'hide' : 'show'} proof`}
               data-cursor="peel"
             >
-              {s.name}
+              <span className={`peel__face bg-${s.tone}`}>{s.name}</span>
+              <span className="peel__face peel__face--back" aria-hidden="true" />
             </motion.button>
-          </div>
+          </motion.div>
         );
       })}
     </div>
