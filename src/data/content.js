@@ -50,8 +50,13 @@ export const cv = {
   animator: '/cv/dhruvie-khanna-cv.pdf',
 };
 
-/** Contact form service endpoint (Formspree / Web3Forms style JSON POST). */
-export const formEndpoint = import.meta.env.VITE_FORM_ENDPOINT || '';
+/**
+ * Contact form → Web3Forms (no backend). The access key is public-safe: it
+ * only tells Web3Forms which inbox to deliver to. Set VITE_WEB3FORMS_KEY in
+ * .env.local (local) and in Vercel → Settings → Environment Variables.
+ */
+export const web3formsKey = import.meta.env.VITE_WEB3FORMS_KEY || '';
+export const WEB3FORMS_URL = 'https://api.web3forms.com/submit';
 
 export const roles = [
   {

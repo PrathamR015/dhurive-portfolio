@@ -51,26 +51,27 @@ Images and PDFs go in `public/`, and are served from the site root (for example,
 
 ## Contact form
 
-The postcard form sends a JSON `POST` to a form service such as [Formspree](https://formspree.io/). Set the endpoint as an environment variable:
+The postcard form needs no backend. It posts straight from the browser to [Web3Forms](https://web3forms.com/), which emails each postcard to the inbox the access key was created for.
 
-```bash
-# .env.local (not committed)
-VITE_FORM_ENDPOINT=https://formspree.io/f/your-form-id
-```
+1. Create an access key at [web3forms.com](https://web3forms.com/). Enter the email that should receive postcards.
+2. Add it as an environment variable:
 
-If no endpoint is set, the form falls back to opening the visitor's email app with the message already filled in.
+   ```bash
+   # .env (git-ignored; copy .env.example to start)
+   VITE_WEB3FORMS_KEY=your-access-key
+   ```
+
+3. Restart `npm run dev`, because Vite reads env files only when it starts.
+
+The access key is safe to ship in frontend code: it only identifies the destination inbox. A hidden honeypot field filters out simple spam bots. If no key is set, the form falls back to opening the visitor's email app with the message already filled in.
 
 ## Deploying to Vercel
 
 1. Push this repository to GitHub.
 2. Import it in [Vercel](https://vercel.com/new). It detects Vite automatically (build command `npm run build`, output folder `dist`).
-3. Add `VITE_FORM_ENDPOINT` under **Project → Settings → Environment Variables**, then redeploy. The value is baked into the site when it builds.
+3. Add `VITE_WEB3FORMS_KEY` under **Project → Settings → Environment Variables**, then redeploy. The value is baked into the site when it builds.
 
-Deep links like `/work/kirby-car` or `/about` are client-side routes. If they show a 404 on Vercel, add a `vercel.json` that sends every path to `index.html`:
-
-```json
-{ "rewrites": [{ "source": "/(.*)", "destination": "/index.html" }] }
-```
+Deep links like `/work/kirby-car` or `/about` are client-side routes. The included `vercel.json` sends them to `index.html`, so refreshing or sharing them works on Vercel.
 
 ## Project structure
 

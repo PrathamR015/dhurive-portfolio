@@ -366,3 +366,13 @@
   .footer__inner { grid-template-columns: 1fr; }
   .footer__credits { height: 220px; }
 }
+
+/* Spam-bot honeypot on the postcard form: never visible to people. */
+.postcard__honeypot {
+  position: absolute;
+  left: -9999px;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  pointer-events: none;
+}

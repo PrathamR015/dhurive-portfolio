@@ -1,12 +1,36 @@
 import { useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { useBoard } from '../../context/BoardContext.jsx';
-import { cv, formEndpoint, links, person, roles } from '../../data/content.js';
+import { cv, links, person, roles, web3formsKey, WEB3FORMS_URL } from '../../data/content.js';
 import { ExtLink } from '../ui/Bits.jsx';
 import { Download, Heart } from '../ui/Icons.jsx';
 
 const ease = [0.16, 1, 0.3, 1];
-const EMPTY = { name: '', email: '', company: '', role: '', message: '' };
+const EMPTY = { name: '', email: '', company: '', role: '', message: '', botcheck: '' };
+
+/** Send the postcard to Web3Forms, which emails it to the inbox tied to the key. */
+async function sendPostcard(values, roleLabel) {
+  const res = await fetch(WEB3FORMS_URL, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+    body: JSON.stringify({
+      access_key: web3formsKey,
+      subject: `New postcard from ${values.name} (portfolio)`,
+      from_name: 'Pinned · Portfolio postcard',
+      replyto: values.email,
+      name: values.name,
+      email: values.email,
+      company: values.company || '—',
+      'hiring for': roleLabel,
+      message: values.message,
+      // Honeypot: only sent when a bot ticks it, as in Web3Forms' own examples.
+      // (Sending it empty can get a real postcard silently filtered as spam.)
+      ...(values.botcheck ? { botcheck: true } : {}),
+    }),
+  });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok || !data.success) throw new Error(data.message || `HTTP ${res.status}`);
+}
 
 function validate(v) {
   const e = {};
@@ -37,24 +61,21 @@ export default function Contact() {
     }
     setStatus('sealing');
     const roleLabel = roles.find((r) => r.key === values.role)?.label || 'Not specified';
+    const sealAnimation = new Promise((r) => setTimeout(r, 1300)); // let the seal + envelope play
     try {
-      if (formEndpoint) {
-        const res = await fetch(formEndpoint, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-          body: JSON.stringify({ ...values, role: roleLabel, _subject: `Portfolio: hello from ${values.name}` }),
-        });
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      if (web3formsKey) {
+        await Promise.all([sendPostcard(values, roleLabel), sealAnimation]);
       } else {
-        // No form service configured yet: hand the letter to the visitor's mail app.
+        // No key configured: hand the letter to the visitor's mail app.
         const body = `${values.message}\n\n— ${values.name}${values.company ? `, ${values.company}` : ''}\nRole: ${roleLabel}\nReply to: ${values.email}`;
         window.location.href = `mailto:${person.email}?subject=${encodeURIComponent(
           `Hello from ${values.name}`
         )}&body=${encodeURIComponent(body)}`;
+        await sealAnimation;
       }
-      await new Promise((r) => setTimeout(r, 1300)); // let the seal + envelope play
       setStatus('sent');
-    } catch {
+    } catch (err) {
+      console.error('Postcard failed to send:', err);
       setStatus('error');
     }
   };
@@ -96,6 +117,17 @@ export default function Contact() {
                 transition={{ type: 'spring', stiffness: 120, damping: 16 }}
               >
                 <form className="postcard" onSubmit={submit} noValidate aria-describedby="postcard-note">
+                  {/* Honeypot for spam bots: hidden from people and screen readers. */}
+                  <input
+                    type="checkbox"
+                    name="botcheck"
+                    className="postcard__honeypot"
+                    tabIndex={-1}
+                    autoComplete="off"
+                    aria-hidden="true"
+                    checked={Boolean(values.botcheck)}
+                    onChange={(e) => setValues((v) => ({ ...v, botcheck: e.target.checked ? 'on' : '' }))}
+                  />
                   <div className="postcard__left">
                     <p className="postcard__greet hand">Dear Dhruvie,</p>
                     <Field id="message" label="Message" error={errors.message}>
@@ -151,7 +183,8 @@ export default function Contact() {
                             animate={{ opacity: 1, x: [0, -6, 6, -3, 0] }}
                             exit={{ opacity: 0 }}
                           >
-                            The post office is closed. Try again, or email me directly.
+                            The post office is closed. Try again, or{' '}
+                            <a href={links.email}>email me directly</a>.
                           </motion.p>
                         )}
                       </AnimatePresence>
@@ -188,7 +221,7 @@ export default function Contact() {
                 </motion.span>
                 <h3>Posted ♡</h3>
                 <p>
-                  {formEndpoint
+                  {web3formsKey
                     ? 'Your postcard is on its way. I’ll write back soon.'
                     : 'Your mail app should have opened with your postcard ready to send.'}
                 </p>
