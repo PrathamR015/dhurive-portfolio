@@ -6,7 +6,7 @@
  * a canvas texture on a full-screen plane, and the DOM intro is hidden under
  * it. The chosen letter becomes transparent, a window onto the real site
  * behind, and the camera flies into the thickest point of that letter until
- * the window fills the screen. The emojis become sprites at different depths,
+ * the window fills the screen. The doodle symbols become sprites at different depths,
  * so they stream past the camera. Rendering runs only during the transition,
  * then everything is disposed.
  */
@@ -129,21 +129,33 @@ function deepestPoint(el) {
   };
 }
 
-const emojiCache = new Map();
-function emojiTexture(char) {
-  if (emojiCache.has(char)) return emojiCache.get(char);
-  const c = document.createElement('canvas');
-  c.width = c.height = 128;
-  const x = c.getContext('2d');
-  x.textAlign = 'center';
-  x.textBaseline = 'middle';
-  x.font = `100px "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif`;
-  x.fillText(char, 64, 70);
-  const t = new CanvasTexture(c);
-  t.minFilter = LinearFilter;
-  t.generateMipmaps = false;
-  emojiCache.set(char, t);
-  return t;
+/** Rasterise a doodle symbol's inline SVG (in its current colour) to a texture. */
+const symbolCache = new Map();
+function symbolTexture(el) {
+  const svg = el.querySelector('svg');
+  if (!svg) return Promise.resolve(null);
+  const clone = svg.cloneNode(true);
+  clone.setAttribute('xmlns', 'http://www.w3.org/2000/svg');
+  clone.setAttribute('width', '128');
+  clone.setAttribute('height', '128');
+  const markup = clone.outerHTML.replaceAll('currentColor', getComputedStyle(el).color);
+  if (symbolCache.has(markup)) return symbolCache.get(markup);
+  const p = new Promise((resolve) => {
+    const img = new Image();
+    img.onload = () => {
+      const c = document.createElement('canvas');
+      c.width = c.height = 128;
+      c.getContext('2d').drawImage(img, 0, 0, 128, 128);
+      const t = new CanvasTexture(c);
+      t.minFilter = LinearFilter;
+      t.generateMipmaps = false;
+      resolve(t);
+    };
+    img.onerror = () => resolve(null);
+    img.src = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(markup)}`;
+  });
+  symbolCache.set(markup, p);
+  return p;
 }
 
 const VERT = /* glsl */ `
@@ -185,13 +197,13 @@ const FRAG = /* glsl */ `
  * @param {object} o
  * @param {HTMLElement} o.root     the intro element (hidden once the canvas takes over)
  * @param {HTMLElement[]} o.glyphs every visible text glyph span on the intro
- * @param {HTMLElement[]} o.emojis emoji spans
+ * @param {HTMLElement[]} o.symbols doodle symbol spans (each wraps an inline SVG)
  * @param {HTMLElement} o.target   the letter to fly into
  * @param {Array} o.tint           [[stop, css colour], ...] of the intro backdrop
  * @param {string} o.rimColor      css hex for the portal's edge glow
  * @param {() => void} o.onReveal  called as the window opens (unblur the site)
  */
-export async function playPortal({ root, glyphs, emojis, target, tint, rimColor, onReveal }) {
+export async function playPortal({ root, glyphs, symbols, target, tint, rimColor, onReveal }) {
   await document.fonts.ready;
 
   const W = window.innerWidth;
@@ -279,19 +291,25 @@ export async function playPortal({ root, glyphs, emojis, target, tint, rimColor,
   const plane = new Mesh(geometry, material);
   scene.add(plane);
 
-  // Emojis → sprites at depth, placed so they project exactly where they were.
-  const sprites = emojis
+  // Symbols → sprites at depth, placed so they project exactly where they were.
+  const textures = await Promise.all(symbols.map(symbolTexture));
+  const sprites = symbols
     .map((el, i) => {
-      const r = el.getBoundingClientRect();
-      if (!r.width) return null;
+      const svg = el.querySelector('svg');
+      const r = svg?.getBoundingClientRect();
+      if (!r?.width || !textures[i]) return null;
       const z = d0 * (0.12 + ((i * 0.618) % 1) * 0.62);
       const k = (d0 - z) / d0;
+      const opacity = Number(getComputedStyle(el).opacity) || 1;
       const s = new Sprite(
-        new SpriteMaterial({ map: emojiTexture(el.textContent), transparent: true, depthTest: false, depthWrite: false })
+        new SpriteMaterial({ map: textures[i], transparent: true, depthTest: false, depthWrite: false, opacity })
       );
+      s.material.rotation = (-(Number(el.dataset.rot) || 0) * Math.PI) / 180;
       s.position.set((r.left + r.width / 2 - W / 2) * k, (H / 2 - (r.top + r.height / 2)) * k, z);
-      const size = r.height * 1.28 * k;
+      // Size from the icon's own box (its bounding rect grows when rotated).
+      const size = (Number(svg.getAttribute('width')) || r.width) * k;
       s.scale.set(size, size, 1);
+      s.userData.base = opacity;
       s.renderOrder = 1;
       s.userData.z = z;
       scene.add(s);
@@ -318,7 +336,7 @@ export async function playPortal({ root, glyphs, emojis, target, tint, rimColor,
     material.uniforms.uDim.value = smooth(0.04, 0.32, t);
     for (const s of sprites) {
       const ahead = dist - s.userData.z; // distance in front of the camera
-      s.material.opacity = smooth(0, d0 * 0.14, ahead) * (1 - smooth(0.85, 1, t));
+      s.material.opacity = s.userData.base * smooth(0, d0 * 0.14, ahead) * (1 - smooth(0.85, 1, t));
       s.visible = ahead > 1;
     }
     renderer.render(scene, camera);

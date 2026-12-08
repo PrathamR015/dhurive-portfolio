@@ -2,6 +2,7 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react
 import { motion, useMotionValue, useSpring } from 'framer-motion';
 import { useBoard } from '../../context/BoardContext.jsx';
 import { useFinePointer, usePrefersReducedMotion } from '../../hooks/useMediaQuery.js';
+import { Heart, Sparkle, Star } from '../ui/Icons.jsx';
 
 const FIRST = 'Dhruvie';
 const LAST = 'Khanna';
@@ -15,14 +16,17 @@ const TINT = [
 ];
 const TINT_CSS = `radial-gradient(ellipse at center, ${TINT.map(([p, c]) => `${c} ${p * 100}%`).join(', ')})`;
 
-// [emoji, x %, y %, size px, rotate deg] — kept clear of the headline.
-const EMOJIS = [
-  ['⭐', 8, 12, 34, -12], ['💖', 22, 7, 26, 8], ['✨', 38, 14, 22, 0], ['💗', 62, 8, 30, -8],
-  ['🌟', 78, 14, 26, 10], ['💕', 93, 9, 28, 6], ['✨', 5, 36, 24, 0], ['💖', 95, 31, 34, -10],
-  ['💓', 4, 63, 30, 12], ['⭐', 95, 60, 24, 8], ['💫', 9, 87, 30, -6], ['💗', 25, 92, 24, 10],
-  ['⭐', 41, 87, 20, -14], ['💖', 60, 92, 28, 6], ['✨', 76, 86, 26, 0], ['💕', 91, 90, 32, -8],
-  ['⭐', 29, 25, 16, 10, 'inner'], ['💗', 72, 26, 18, -6, 'inner'], ['✨', 26, 76, 18, 0, 'inner'],
-  ['🌟', 72, 76, 18, 12, 'inner'],
+// The same hand-drawn doodles as the board (src/components/ui/Icons.jsx).
+// [icon, x %, y %, size px, rotate deg, tone, inner?] — kept clear of the headline.
+const SYMBOLS = [
+  [Star, 8, 12, 28, -12, 'butter'], [Heart, 22, 7, 22, 8, 'rose'], [Sparkle, 38, 14, 18, 0, 'lilac'],
+  [Heart, 62, 8, 24, -8, 'blush'], [Star, 78, 14, 22, 10, 'lilac'], [Heart, 93, 9, 22, 6, 'rose'],
+  [Sparkle, 5, 36, 20, 0, 'butter'], [Heart, 95, 31, 26, -10, 'blush'], [Heart, 4, 63, 24, 12, 'rose'],
+  [Star, 95, 60, 20, 8, 'butter'], [Sparkle, 9, 87, 24, -6, 'lilac'], [Heart, 25, 92, 20, 10, 'blush'],
+  [Star, 41, 87, 18, -14, 'lilac'], [Heart, 60, 92, 22, 6, 'rose'], [Sparkle, 76, 86, 22, 0, 'butter'],
+  [Star, 91, 90, 26, -8, 'blush'],
+  [Star, 29, 25, 14, 10, 'butter', 'inner'], [Heart, 72, 26, 14, -6, 'blush', 'inner'],
+  [Sparkle, 26, 76, 14, 0, 'lilac', 'inner'], [Star, 72, 76, 14, 12, 'rose', 'inner'],
 ];
 
 let portalModule = null;
@@ -136,7 +140,7 @@ export default function Intro() {
         await playPortal({
           root,
           glyphs: [...root.querySelectorAll('[data-glyph]')],
-          emojis: [...root.querySelectorAll('.intro__emoji-glyph')],
+          symbols: [...root.querySelectorAll('.intro__symbol-glyph')],
           target,
           tint: TINT,
           rimColor: PINK,
@@ -200,21 +204,22 @@ export default function Intro() {
       onPointerMove={onPointerMove}
       onPointerLeave={() => setHint(false)}
     >
-      <div className="intro__emojis" aria-hidden="true">
-        {EMOJIS.map(([e, x, y, size, rot, inner], i) => (
+      <div className="intro__symbols" aria-hidden="true">
+        {SYMBOLS.map(([Icon, x, y, size, rot, tone, inner], i) => (
           <motion.span
             key={i}
-            className={`intro__emoji ${inner ? 'intro__emoji--inner' : ''}`}
-            style={{ left: `${x}%`, top: `${y}%`, fontSize: size }}
+            className={`intro__symbol ${inner ? 'intro__symbol--inner' : ''}`}
+            style={{ left: `${x}%`, top: `${y}%` }}
             initial={{ opacity: 0, scale: 0.3 }}
             animate={{ opacity: 1, scale: 1 }}
             transition={{ type: 'spring', stiffness: 260, damping: 14, delay: 0.5 + ((i * 7) % 20) * 0.04 }}
           >
             <span
-              className="intro__emoji-glyph"
+              className={`intro__symbol-glyph tone-${tone}`}
+              data-rot={rot}
               style={{ '--r': `${rot}deg`, '--dur': `${3.2 + (i % 5) * 0.6}s`, '--delay': `${-(i % 7) * 0.5}s` }}
             >
-              {e}
+              <Icon size={size} />
             </span>
           </motion.span>
         ))}

@@ -54,19 +54,19 @@ html.intro-open .footer {
 .intro__role { white-space: nowrap; }
 .intro__sep { margin: 0 1.1em 0 0.9em; letter-spacing: 0; }
 
-/* ---- emojis ---- */
-.intro__emojis { position: absolute; inset: 0; pointer-events: none; }
-.intro__emoji {
+/* ---- doodle symbols (same set as the board) ---- */
+.intro__symbols { position: absolute; inset: 0; pointer-events: none; }
+.intro__symbol {
   position: absolute;
   translate: -50% -50%;
   line-height: 1;
   user-select: none;
 }
-.intro__emoji-glyph {
+.intro__symbol-glyph {
   display: inline-block;
-  line-height: 1;
+  line-height: 0;
   rotate: var(--r);
-  filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.25));
+  opacity: 0.8;
   animation: introFloat var(--dur) ease-in-out var(--delay) infinite alternate;
 }
 @keyframes introFloat {
@@ -123,13 +123,13 @@ html.intro-open .footer {
   .intro__roles { font-size: 0.7rem; letter-spacing: 0.18em; }
   .intro__role { display: block; }
   .intro__sep { display: none; }
-  .intro__emoji--inner { display: none; }
-  /* Keep the emojis clear of the "tap anywhere" button. */
-  .intro__emojis { inset: 0 0 84px; }
+  .intro__symbol--inner { display: none; }
+  /* Keep the symbols clear of the "tap anywhere" button. */
+  .intro__symbols { inset: 0 0 84px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .intro__emoji-glyph { animation: none; }
+  .intro__symbol-glyph { animation: none; }
   #main,
   .footer { transition: none; }
 }
