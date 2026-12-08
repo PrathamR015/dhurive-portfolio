@@ -1,9 +1,9 @@
-import { lazy, Suspense, useEffect } from 'react';
+import { lazy, Suspense, useEffect, useLayoutEffect } from 'react';
 import { AnimatePresence, MotionConfig } from 'framer-motion';
 import { useLocation, useMatch } from 'react-router-dom';
 import { BoardProvider, useBoard } from './context/BoardContext.jsx';
 import { items } from './data/content.js';
-import Cover from './components/cover/Cover.jsx';
+import Intro from './components/intro/Intro.jsx';
 import TopBar from './components/ui/TopBar.jsx';
 import Cursor from './components/ui/Cursor.jsx';
 import Board from './components/board/Board.jsx';
@@ -17,7 +17,7 @@ const Spread = lazy(() => import('./components/spread/Spread.jsx'));
 const SECTION_IDS = { '/about': 'about', '/experience': 'experience', '/contact': 'contact' };
 
 function Shell() {
-  const { entered } = useBoard();
+  const { entered, enter } = useBoard();
   const location = useLocation();
   const match = useMatch('/work/:slug');
   const spreadItem = match ? items.find((i) => i.slug === match.params.slug && !i.action) : null;
@@ -33,7 +33,13 @@ function Shell() {
     return () => clearTimeout(t);
   }, [location.pathname, location.state, location.key, entered]);
 
-  // Lock page scroll under the cover and open spreads.
+  // The pre-JS intro backdrop (index.html) is only for the first paint.
+  useLayoutEffect(() => {
+    document.documentElement.classList.remove('intro-boot');
+    if (entered) document.documentElement.classList.remove('intro-open');
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // Lock page scroll under the intro and open spreads.
   useEffect(() => {
     const lock = !entered || Boolean(spreadItem);
     document.documentElement.classList.toggle('is-locked', lock);
@@ -41,9 +47,11 @@ function Shell() {
 
   return (
     <>
-      <a className="skip-link" href="#board">Skip to the board</a>
+      <a className="skip-link" href="#board" onClick={() => !entered && enter()}>
+        Skip to the board
+      </a>
       <Cursor />
-      <AnimatePresence>{!entered && <Cover key="cover" />}</AnimatePresence>
+      <AnimatePresence>{!entered && <Intro key="intro" />}</AnimatePresence>
       <TopBar />
       <main id="main" inert={!entered || Boolean(spreadItem) ? true : undefined}>
         <Board />

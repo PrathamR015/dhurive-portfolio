@@ -112,6 +112,11 @@ export function BoardProvider({ children }) {
     ss.set('pinned:entered', '1');
     setEnteredState(true);
   }, []);
+  /** Back to the opening screen (route back from the board). */
+  const leave = useCallback(() => {
+    window.scrollTo({ top: 0, behavior: 'instant' });
+    setEnteredState(false);
+  }, []);
 
   // ---- spreads ----
   const spreadOrigin = useRef(null);
@@ -147,12 +152,12 @@ export function BoardProvider({ children }) {
       overrides: overrides[layoutKey] || {}, setPosition,
       zTop, bringToFront, resetBoard, resetKey,
       flipRects,
-      entered, enter,
+      entered, enter, leave,
       spreadOrigin, openSpread, goTo,
       cvHref: cv[role] || cv.all,
     }),
     [role, roleInfo, setRole, filter, mode, setMode, isMobile, reduced, overrides, layoutKey,
-      setPosition, zTop, bringToFront, resetBoard, resetKey, entered, enter, openSpread, goTo]
+      setPosition, zTop, bringToFront, resetBoard, resetKey, entered, enter, leave, openSpread, goTo]
   );
 
   return <BoardContext.Provider value={value}>{children}</BoardContext.Provider>;

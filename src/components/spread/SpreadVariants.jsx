@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { motion } from 'framer-motion';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { items } from '../../data/content.js';
@@ -41,6 +41,8 @@ export function SpreadHero({ item }) {
           <SkillsPeel groups={item.skillGroups} />
         </div>
       );
+    case 'reels':
+      return <ReelsHero item={item} />;
     case 'process':
     case 'feature':
     default:
@@ -106,6 +108,76 @@ export function SpreadExtras({ item }) {
     );
   }
   return null;
+}
+
+/** The two collab Reels, embedded from Instagram, with the hats worn. */
+function ReelsHero({ item }) {
+  // Instagram embeds post their content height; size each frame to fit it.
+  const frames = useRef([]);
+  const [heights, setHeights] = useState({});
+  useEffect(() => {
+    const onMessage = (e) => {
+      if (e.origin !== 'https://www.instagram.com') return;
+      let data = e.data;
+      try {
+        if (typeof data === 'string') data = JSON.parse(data);
+      } catch {
+        return;
+      }
+      const h = data?.type === 'MEASURE' && Number(data.details?.height);
+      if (!h) return;
+      const i = frames.current.findIndex((f) => f && f.contentWindow === e.source);
+      if (i >= 0) setHeights((prev) => (prev[i] === h ? prev : { ...prev, [i]: h }));
+    };
+    window.addEventListener('message', onMessage);
+    return () => window.removeEventListener('message', onMessage);
+  }, []);
+  return (
+    <div className="spread-hero spread-hero--reels">
+      <ul className="reels-hats" aria-label="My role on these Reels">
+        {item.hats.map((h, i) => (
+          <motion.li
+            key={h}
+            className={`stat-sticker bg-${['blush', 'lilac', 'butter', 'rose'][i % 4]}`}
+            initial={{ opacity: 0, scale: 0.5, rotate: -10 }}
+            animate={{ opacity: 1, scale: 1, rotate: ((i * 7) % 9) - 4 }}
+            transition={{ type: 'spring', stiffness: 220, damping: 14, delay: 0.3 + i * 0.1 }}
+          >
+            <b>{h}</b>
+            <small>by me</small>
+          </motion.li>
+        ))}
+      </ul>
+      <div className="reels-embeds">
+        {item.reels.map((r, i) => (
+          <motion.figure
+            key={r.code}
+            className="reel-embed"
+            initial={{ opacity: 0, y: 24 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.25 + i * 0.15, duration: 0.6, ease }}
+          >
+            <div className="reel-embed__frame" style={heights[i] ? { height: Math.min(heights[i], 720) } : undefined}>
+              <iframe
+                ref={(el) => (frames.current[i] = el)}
+                src={`https://www.instagram.com/${r.type}/${r.code}/embed`}
+                title={`${item.title}: ${r.label}`}
+                loading="lazy"
+                allow="autoplay; encrypted-media; picture-in-picture"
+                allowFullScreen
+              />
+            </div>
+            <figcaption>
+              <span>{r.label}</span>
+              <a href={r.href} target="_blank" rel="noopener noreferrer">
+                Open on Instagram ↗
+              </a>
+            </figcaption>
+          </motion.figure>
+        ))}
+      </div>
+    </div>
+  );
 }
 
 /** Process peel-back wipe: texture → lighting → final (PRD 7.5). */

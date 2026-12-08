@@ -156,8 +156,8 @@ function MessyBoard() {
       transition={{ type: 'spring', stiffness: 120, damping: 20 }}
     >
       <div className="board__grain" aria-hidden="true" />
-      {entered &&
-        items.map((item, i) => {
+      {/* Rendered even before entering: the board sits behind the intro. */}
+      {items.map((item, i) => {
           const zi = zTop.indexOf(item.id);
           const t = layout[item.id];
           return (

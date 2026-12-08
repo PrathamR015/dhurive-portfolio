@@ -412,6 +412,39 @@ function Toolkit() {
   );
 }
 
+/** Two tilted Reel frames with a "collab" badge and the hats worn. */
+function Reels({ item }) {
+  return (
+    <div className="reels">
+      <Tape tone="butter" className="tape--top" />
+      <div className="reels__frames" aria-hidden="true">
+        {item.reels.map((r, i) => (
+          <span key={r.code} className={`reels__frame reels__frame--${i + 1}`}>
+            <span className="reels__bar">
+              <i />
+              <b>{r.label}</b>
+            </span>
+            <span className="reels__play">
+              <Play size={14} />
+            </span>
+            <span className="reels__lines">
+              <i />
+              <i />
+            </span>
+          </span>
+        ))}
+        <span className="reels__badge">BRAND<br />COLLAB</span>
+      </div>
+      <p className="reels__caption hand">{item.caption}</p>
+      <ul className="reels__hats">
+        {item.hats.map((h, i) => (
+          <li key={h} className={`bg-${['blush', 'lilac', 'butter', 'rose'][i % 4]}`}>{h}</li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
 function IndexCard() {
   const writing = skills.filter((s) => s.group === 'writing');
   return (
@@ -496,6 +529,7 @@ const ART = {
   skills: SkillsSheet,
   toolkit: Toolkit,
   indexcard: IndexCard,
+  reels: Reels,
   stamps: Stamps,
   receipt: Receipt,
   postcard: Postcard,

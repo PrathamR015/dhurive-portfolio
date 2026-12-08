@@ -681,3 +681,85 @@
 .indexcard__list li { display: flex; gap: 0.55em; align-items: center; height: 2.24em; }
 .indexcard__tick { font-family: var(--f-hand); font-size: 1.5em; color: var(--cherry); line-height: 1; }
 .indexcard__note { margin: 0.4em 0 0; font-size: 1.15em; color: var(--rose); text-align: right; }
+
+/* ---- brand collab reels ---- */
+.reels {
+  position: relative;
+  background: var(--paper);
+  border-radius: 0.8em;
+  padding: 1.1em 1em 0.9em;
+  box-shadow: var(--shadow-md);
+}
+.reels__frames {
+  position: relative;
+  height: 8.6em;
+  display: flex;
+  justify-content: center;
+  gap: 0.4em;
+}
+.reels__frame {
+  position: relative;
+  width: 5.2em;
+  height: 8.4em;
+  border-radius: 0.7em;
+  overflow: hidden;
+  box-shadow: 0 0.3em 0.8em rgba(43, 32, 36, 0.25);
+  display: grid;
+  place-items: center;
+  color: var(--paper);
+}
+.reels__frame--1 {
+  background: linear-gradient(160deg, #f4c6cf 0%, #d98fa0 55%, #b8284f 100%);
+  transform: rotate(-6deg) translateY(0.2em);
+}
+.reels__frame--2 {
+  background: linear-gradient(200deg, #f7e7a9 0%, #d9cfea 50%, #8f6fb5 100%);
+  transform: rotate(5deg);
+}
+.reels__bar {
+  position: absolute;
+  top: 0.45em;
+  left: 0.45em;
+  right: 0.45em;
+  display: flex;
+  align-items: center;
+  gap: 0.3em;
+  font-size: 0.55em;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.reels__bar i { width: 1.3em; height: 1.3em; border-radius: 50%; background: var(--paper); opacity: 0.85; }
+.reels__play {
+  width: 2.2em;
+  height: 2.2em;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: rgba(255, 253, 249, 0.3);
+  backdrop-filter: blur(2px);
+}
+.reels__lines { position: absolute; left: 0.5em; right: 1.4em; bottom: 0.55em; display: grid; gap: 0.25em; }
+.reels__lines i { height: 0.28em; border-radius: 1em; background: rgba(255, 253, 249, 0.75); }
+.reels__lines i + i { width: 60%; }
+.reels__badge {
+  position: absolute;
+  right: 0;
+  top: -0.4em;
+  width: 5.4em;
+  height: 5.4em;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  text-align: center;
+  font-weight: 800;
+  font-size: 0.52em;
+  line-height: 1.1;
+  letter-spacing: 0.06em;
+  background: var(--cherry);
+  color: var(--paper);
+  transform: rotate(12deg);
+  box-shadow: 0 0.2em 0.5em rgba(43, 32, 36, 0.25);
+}
+.reels__caption { margin: 0.55em 0 0.4em; text-align: center; font-size: 1.3em; line-height: 1.05; color: var(--cherry); }
+.reels__hats { list-style: none; margin: 0; padding: 0; display: flex; justify-content: center; flex-wrap: wrap; gap: 0.3em; }
+.reels__hats li { padding: 0.25em 0.6em; border-radius: 999px; font-size: 0.62em; font-weight: 700; }

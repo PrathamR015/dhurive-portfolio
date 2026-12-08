@@ -8,6 +8,8 @@
  * estimate of its height (used for role/filter clustering).
  */
 
+import portraitImg from '../../assets/images/img3.jpeg';
+
 const yt = (id) => `https://www.youtube.com/watch?v=${id}`;
 const thumb = (id) => `https://i.ytimg.com/vi/${id}/hqdefault.jpg`;
 
@@ -17,8 +19,10 @@ export const person = {
   tagline: ['Writer', 'Director', 'Poet', 'Performer'],
   location: 'Vellore, Tamil Nadu',
   email: 'yourgirldhruvie@gmail.com',
-  // Drop a real photo in /public/images and set the path here.
-  portrait: null,
+  // Profile photo (assets/images/img3.jpeg). portraitPosition sets the
+  // crop focus, since the photo is landscape and the frames are portrait.
+  portrait: portraitImg,
+  portraitPosition: '56% 32%',
   summary:
     'Scriptwriter and multimedia storyteller combining dramatic arts training, published poetic craft and data-informed content strategy.',
   education: {
@@ -55,7 +59,7 @@ export const roles = [
     label: 'Social Media Manager',
     short: 'Social',
     coverLine: 'Reels that grow audiences',
-    tagline: 'Calendars, Reels and Insights: content that earns its reach.',
+    tagline: 'Calendars, trend-led Reels and Insights: content that earns its reach.',
     arrow: 'start with the calendar',
     featured: 'pitolwala-furnishings',
   },
@@ -360,6 +364,39 @@ export const items = [
     result: 'Consistency without guesswork: each cycle is informed by the last.',
     quote: 'Analyse, then repeat. Never the other way around.',
     board: { x: 900, y: 580, rotate: -2, w: 330, h: 190 },
+  },
+  {
+    id: 'brand-collab-reels',
+    slug: 'brand-collab-reels',
+    kind: 'reels',
+    variant: 'reels',
+    title: 'Brand Collab Reels',
+    caption: 'Scripted, shot, acted & edited by me',
+    kicker: 'Social · Instagram · Brand collaboration',
+    credit: 'Scriptwriter · Director · Actor · Editor',
+    categories: ['social'],
+    roles: ['social', 'editor'],
+    size: 'M',
+    tools: ['Trend research', 'Scriptwriting', 'On-camera', 'Premiere Pro', 'Instagram Reels'],
+    hats: ['Scripted', 'Shot', 'Acted', 'Edited'],
+    reels: [
+      { code: 'De9AksegYzX', type: 'p', href: 'https://www.instagram.com/p/De9AksegYzX/', label: 'Reel 01' },
+      { code: 'Dej5DVySMYf', type: 'reel', href: 'https://www.instagram.com/reel/Dej5DVySMYf/', label: 'Reel 02' },
+    ],
+    brief:
+      'Two Instagram Reels made as part of a brand collaboration, each built around a trend that was taking off at the time, so the brand showed up in a format audiences were already watching.',
+    did: [
+      'Picked the ongoing trend and adapted it to fit the brand and its message.',
+      'Scripted both Reels: the hook, the beats and the caption.',
+      'Shot both Reels myself.',
+      'Acted in them as the face of the content.',
+      'Edited both to the trend’s pacing and format.',
+    ],
+    result:
+      'Two brand-ready Reels made end to end by one person, from the trend idea to the final cut. For a brand, that’s the writer, the shooter, the talent and the editor in a single hire.',
+    quote: 'Catch the trend, make it the brand’s, post it while it’s still trending.',
+    link: { label: 'Watch on Instagram', href: 'https://www.instagram.com/p/De9AksegYzX/' },
+    board: { x: 790, y: 2320, rotate: -3, w: 300, h: 220 },
   },
   film({
     id: 'in-his-head',
@@ -833,6 +870,16 @@ export const experience = [
     slug: 'pitolwala-furnishings',
   },
   {
+    role: 'Content Creator',
+    org: 'Brand collaboration · Instagram Reels',
+    when: 'Reels × 2',
+    points: [
+      'Scripted, shot, acted in and edited two trend-led Reels for a brand collaboration.',
+      'Adapted an ongoing trend to the brand’s message, from the first idea to the final cut.',
+    ],
+    slug: 'brand-collab-reels',
+  },
+  {
     role: 'Member Secretary',
     org: 'Student Council, VIT Vellore',
     when: 'Ongoing',
@@ -869,5 +916,6 @@ export const receiptLines = [
   ['Poetry prize', '3rd'],
   ['Languages', '× 3'],
   ['Subscribers', '2K'],
+  ['Brand collab Reels', '× 2'],
   ['Storytelling', '× 1,000'],
 ];

@@ -12,7 +12,7 @@ const NAV = [
 ];
 
 export default function TopBar() {
-  const { goTo, cvHref, entered } = useBoard();
+  const { goTo, cvHref, entered, leave } = useBoard();
   const { pathname } = useLocation();
   const current = NAV.find((n) => n.path === pathname)?.key || 'board';
 
@@ -20,13 +20,19 @@ export default function TopBar() {
     <motion.header
       className="topbar"
       initial={false}
+      inert={entered ? undefined : true}
       animate={entered ? { y: 0, opacity: 1 } : { y: -30, opacity: 0 }}
       transition={{ type: 'spring', stiffness: 120, damping: 18, delay: entered ? 0.35 : 0 }}
     >
       <nav className="topbar__nav" aria-label="Contents">
-        <button className="topbar__brand" onClick={() => goTo('board')} aria-label="Pinned, back to the board">
-          <span className="topbar__brand-word">Pinned</span>
-          <span className="topbar__brand-issue">No. 01</span>
+        <button
+          className="topbar__brand"
+          onClick={leave}
+          aria-label="Dhruvie Khanna, back to the opening screen"
+          title="Back to the opening screen"
+        >
+          <span className="topbar__brand-word">DK</span>
+          <span className="topbar__brand-issue">Dhruvie Khanna</span>
         </button>
         <LayoutGroup id="nav">
           <ul className="topbar__links">
@@ -51,7 +57,7 @@ export default function TopBar() {
             <Download /> <span className="hide-sm">Download CV</span>
           </a>
           <button className="btn btn--cherry btn--sm" onClick={() => goTo('contact')}>
-            <Heart size={16} filled /> Hire me
+            <Heart size={16} filled /> Contact me
           </button>
         </div>
       </nav>

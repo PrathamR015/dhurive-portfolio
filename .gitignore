@@ -4,30 +4,66 @@ node_modules/
 # Build output
 dist/
 dist-ssr/
+*.local
+
+# Caches & tooling output
+.vite/
+.cache/
+.eslintcache
+.stylelintcache
+*.tsbuildinfo
+coverage/
+test-results/
+playwright-report/
+playwright/.cache/
 
 # Environment variables (keep secrets out of Git)
 .env
 .env.*
 !.env.example
 
-# Vercel
+# Vercel / Netlify
 .vercel/
+.netlify/
 
 # Logs
+logs/
+*.log
 npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
 pnpm-debug.log*
-*.log
+lerna-debug.log*
 
-# Editors & OS
+# Package managers (this project uses npm's package-lock.json)
+.npm/
+.pnpm-store/
+.yarn/
+
+# Claude Code local settings
+.claude/settings.local.json
+
+# Editors & IDEs
 .vscode/*
 !.vscode/extensions.json
 .idea/
 *.swp
+*.swo
+*~
+*.sublime-workspace
+
+# OS files
 .DS_Store
+.AppleDouble
+.Spotlight-V100
+.Trashes
 Thumbs.db
+ehthumbs.db
 desktop.ini
+$RECYCLE.BIN/
 
 # Office temp/lock files
 ~$*
+
+# Private project documents (not part of the site)
+PRD*.docx

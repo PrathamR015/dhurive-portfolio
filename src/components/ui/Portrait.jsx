@@ -6,7 +6,14 @@ import { person } from '../../data/content.js';
  */
 export default function Portrait({ className = '' }) {
   if (person.portrait) {
-    return <img className={`portrait ${className}`} src={person.portrait} alt={`Portrait of ${person.name}`} />;
+    return (
+      <img
+        className={`portrait ${className}`} src={person.portrait}
+        style={person.portraitPosition ? { objectPosition: person.portraitPosition } : undefined}
+        alt={`Portrait of ${person.name}`}
+        draggable={false}
+      />
+    );
   }
   return (
     <div className={`portrait portrait--illustrated ${className}`} role="img" aria-label={`Illustrated monogram for ${person.name}`}>
