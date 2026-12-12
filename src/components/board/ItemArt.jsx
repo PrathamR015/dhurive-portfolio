@@ -418,7 +418,7 @@ function Reels({ item }) {
     <div className="reels">
       <Tape tone="butter" className="tape--top" />
       <div className="reels__frames" aria-hidden="true">
-        {item.reels.map((r, i) => (
+        {item.reels.slice(0, 2).map((r, i) => (
           <span key={r.code} className={`reels__frame reels__frame--${i + 1}`}>
             <span className="reels__bar">
               <i />
@@ -433,7 +433,11 @@ function Reels({ item }) {
             </span>
           </span>
         ))}
-        <span className="reels__badge">BRAND<br />COLLAB</span>
+        <span className="reels__badge">
+          {(item.badge || ['BRAND', 'COLLAB'])[0]}
+          <br />
+          {(item.badge || ['BRAND', 'COLLAB'])[1]}
+        </span>
       </div>
       <p className="reels__caption hand">{item.caption}</p>
       <ul className="reels__hats">

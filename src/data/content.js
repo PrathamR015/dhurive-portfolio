@@ -403,6 +403,42 @@ export const items = [
     link: { label: 'Watch on Instagram', href: 'https://www.instagram.com/p/De9AksegYzX/' },
     board: { x: 790, y: 2320, rotate: -3, w: 300, h: 220 },
   },
+  {
+    id: 'wonderluluuu',
+    slug: 'wonderluluuu',
+    kind: 'reels',
+    variant: 'reels',
+    title: '@wonderluluuu',
+    caption: 'A campus page I run: food spots, brands & launches',
+    kicker: 'Social · Instagram · Page management',
+    credit: 'Page Manager & Content Creator',
+    categories: ['social'],
+    roles: ['social'],
+    size: 'M',
+    tools: ['Instagram Reels', 'Caption writing', 'Local promotion', 'Launch campaigns'],
+    badge: ['PAGE', 'I RUN'],
+    hats: ['Planned', 'Captioned', 'Posted', 'Promoted'],
+    reels: [
+      { code: 'DguAzIGpznj', type: 'reel', href: 'https://www.instagram.com/reel/DguAzIGpznj/', label: 'Game launch teaser' },
+      { code: 'DfXVlOlSOKI', type: 'reel', href: 'https://www.instagram.com/reel/DfXVlOlSOKI/', label: 'realme × Abhyankkar' },
+      { code: 'De8eVw9SgqD', type: 'reel', href: 'https://www.instagram.com/reel/De8eVw9SgqD/', label: 'Frozen Bottle' },
+      { code: 'DfrIvtlSg31', type: 'reel', href: 'https://www.instagram.com/reel/DfrIvtlSg31/', label: 'Daily Dose, now open' },
+    ],
+    brief:
+      '@wonderluluuu is an Instagram page I run and manage for the VIT Vellore crowd. It mixes promos for food and drink spots around campus, brand collaborations and launch campaigns, in a short, upbeat, playful voice.',
+    did: [
+      'Run the page end to end: what goes up, when it goes up and how it’s captioned. That’s 44 posts so far.',
+      'Promote local businesses near campus, from shop openings (“Daily Dose, Now Open”, opposite E Block) to seasonal pushes (Frozen Bottle’s “Make your winter COOLER”).',
+      'Post brand collaboration content, including realme × Abhyankkar.',
+      'Run the teaser campaign for the indie game I WISH: Echoes of Dhanushkodi, building up to its launch at KRITI’26 on 14 December.',
+      'Write captions for discovery: a one-line hook first, then the place and the keywords students actually search for.',
+    ],
+    result:
+      'A page with one clear audience, VIT students, that local shops, brands and launches can all use to reach them. The top Reel picked up 115 likes, more than the page has followers, so it travelled beyond the people already following.',
+    quote: 'Know exactly who’s scrolling, then give them a reason to stop.',
+    link: { label: 'Visit @wonderluluuu', href: 'https://www.instagram.com/wonderluluuu/' },
+    board: { x: 70, y: 2330, rotate: 3, w: 300, h: 220 },
+  },
   film({
     id: 'in-his-head',
     slug: 'in-his-head',
@@ -885,6 +921,16 @@ export const experience = [
     slug: 'brand-collab-reels',
   },
   {
+    role: 'Page Manager',
+    org: '@wonderluluuu · Instagram',
+    when: 'Oct 2026 – present',
+    points: [
+      'Run a campus-local page for VIT Vellore: local food spots, brand collabs and launch campaigns.',
+      'Promoted shop openings and seasonal offers, posted realme × Abhyankkar, and ran the teaser campaign for the game I WISH: Echoes of Dhanushkodi (KRITI’26).',
+    ],
+    slug: 'wonderluluuu',
+  },
+  {
     role: 'Member Secretary',
     org: 'Student Council, VIT Vellore',
     when: 'Ongoing',
@@ -922,5 +968,6 @@ export const receiptLines = [
   ['Languages', '× 3'],
   ['Subscribers', '2K'],
   ['Brand collab Reels', '× 2'],
+  ['Pages run', '× 2'],
   ['Storytelling', '× 1,000'],
 ];
